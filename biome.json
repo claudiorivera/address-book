@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.9/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
 	"files": {
 		"includes": ["**", "!**/server/db/migrations/**/*"]
 	},
@@ -39,14 +39,12 @@
 				"useHookAtTopLevel": "error"
 			},
 			"nursery": {
-				"useSortedClasses": {
+				"useTailwindSortedClasses": {
 					"fix": "safe",
-					"level": "warn",
-					"options": {
-						"functions": ["cn", "clsx"]
-					}
+					"level": "warn"
 				}
 			}
 		}
-	}
+	},
+	"tailwind": { "mergeFunctions": ["cn", "clsx"] }
 }

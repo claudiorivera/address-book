@@ -79,7 +79,7 @@ export default function HomePage() {
 			<header className="p-4">
 				<div className="flex flex-col gap-4">
 					<div className="flex items-center justify-between">
-						<h1 className="font-bold text-primary-foreground text-xl">
+						<h1 className="text-primary-foreground text-xl font-bold">
 							Address Book
 						</h1>
 						<DialogTrigger asChild>
@@ -117,7 +117,7 @@ export default function HomePage() {
 			<section>
 				{Array.from(collatedContacts.entries()).map(([label, contacts]) => (
 					<div key={label}>
-						<div className="sticky top-0 flex items-center bg-background px-4 py-3 font-semibold text-primary-foreground text-sm">
+						<div className="bg-background text-primary-foreground sticky top-0 flex items-center px-4 py-3 text-sm font-semibold">
 							{label}
 						</div>
 
@@ -125,7 +125,7 @@ export default function HomePage() {
 							<Link key={contact.id} href={`/contacts/${contact.id}`}>
 								<div className="flex items-center gap-4 py-2">
 									<div className="h-10" />
-									<strong className="font-medium text-sm">
+									<strong className="text-sm font-medium">
 										<ContactDisplay contact={contact} />
 									</strong>
 								</div>
