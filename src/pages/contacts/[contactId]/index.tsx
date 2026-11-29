@@ -61,7 +61,7 @@ export default function ContactDetailsPage({
 					</AvatarFallback>
 				</Avatar>
 
-				<h1 className="mb-4 font-bold text-2xl">
+				<h1 className="mb-4 text-2xl font-bold">
 					{contact.firstName} {contact.lastName}
 				</h1>
 
@@ -118,7 +118,7 @@ export default function ContactDetailsPage({
 
 function ContactDetails({ children }: { children: ReactNode }) {
 	return (
-		<Card className="flex w-full flex-col gap-1 bg-background px-4 py-2 text-xs">
+		<Card className="bg-background flex w-full flex-col gap-1 px-4 py-2 text-xs">
 			{children}
 		</Card>
 	);
@@ -131,7 +131,7 @@ function ContactDetailsHeading({ children }: { children: ReactNode }) {
 
 function Navigation({ contactId }: { contactId: string }) {
 	return (
-		<div className="flex items-center justify-between pb-4 text-primary-foreground">
+		<div className="text-primary-foreground flex items-center justify-between pb-4">
 			<Link href="/" className="flex items-center">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"

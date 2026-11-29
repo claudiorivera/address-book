@@ -81,7 +81,7 @@ export default function UpdateContactPage({
 
 	return (
 		<div className="min-h-screen p-4">
-			<div className="flex items-center justify-between pb-4 text-primary-foreground">
+			<div className="text-primary-foreground flex items-center justify-between pb-4">
 				<Link href={`/contacts/${contact.id}`} className="flex items-center">
 					<span className="text-sm">Cancel</span>
 				</Link>
