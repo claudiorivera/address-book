@@ -1,9 +1,14 @@
 allowBuilds:
   esbuild: true
-onlyBuiltDependencies:
-  - "@biomejs/biome"
-  - "@tailwindcss/oxide"
-  - esbuild
-  - sharp
 overrides:
   "@esbuild-kit/core-utils>esbuild": "^0.28.0"
+permissions:
+  "@trpc/client":
+    skills: [client-setup, links, superjson]
+  "@trpc/server":
+    skills: [adapter-aws-lambda, adapter-express, adapter-fastify, adapter-fetch, adapter-standalone, auth, caching, error-handling, middlewares, non-json-content-types, server-setup, server-side-calls, service-oriented-architecture, subscriptions, trpc-router, validators]
+  "@trpc/tanstack-react-query":
+    skills: [react-query-classic-migration, react-query-setup]
+skills:
+  dirs:
+    - .github/skills

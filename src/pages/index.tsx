@@ -1,9 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createServerSideHelpers } from "@trpc/react-query/server";
+import {
+	noop,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import SuperJSON from "superjson";
 import { ContactForm } from "~/components/contact-form";
 import { Button } from "~/components/ui/button";
 import {
@@ -16,26 +20,21 @@ import {
 } from "~/components/ui/dialog";
 import { Form } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
-import { appRouter } from "~/server/api/root";
+import { createPrefetchHelpers } from "~/server/api/prefetch";
 import type { ContactGetAllOutput } from "~/server/api/routers/contact";
-import { db } from "~/server/db";
 import { createContactSchema } from "~/server/db/schema";
-import { api } from "~/utils/api";
+import { useTRPC } from "~/utils/api";
 import { collateContacts } from "~/utils/collate-contacts";
 import { filterByQuery } from "~/utils/filter-by-query";
 
 type Contact = ContactGetAllOutput[number];
 
 export async function getServerSideProps() {
-	const helpers = createServerSideHelpers({
-		router: appRouter,
-		ctx: {
-			db,
-		},
-		transformer: SuperJSON,
-	});
+	const helpers = createPrefetchHelpers();
 
-	await helpers.contact.getAll.prefetch();
+	await helpers.queryClient
+		.query(helpers.trpc.contact.getAll.queryOptions())
+		.catch(noop);
 
 	return {
 		props: {
@@ -45,7 +44,8 @@ export async function getServerSideProps() {
 }
 
 export default function HomePage() {
-	const { data: contacts } = api.contact.getAll.useQuery();
+	const api = useTRPC();
+	const { data: contacts } = useQuery(api.contact.getAll.queryOptions());
 
 	if (!contacts) {
 		throw new Error("Unreachable");
@@ -66,10 +66,13 @@ export default function HomePage() {
 	const form = useForm({
 		resolver: zodResolver(createContactSchema),
 	});
-	const utils = api.useUtils();
-	const { mutate: createContact, isPending } = api.contact.create.useMutation({
-		onSettled: () => utils.contact.getAll.invalidate(),
-	});
+	const queryClient = useQueryClient();
+	const { mutate: createContact, isPending } = useMutation(
+		api.contact.create.mutationOptions({
+			onSettled: () =>
+				queryClient.invalidateQueries(api.contact.getAll.pathFilter()),
+		}),
+	);
 
 	return (
 		<Dialog
