@@ -5,7 +5,7 @@ import Head from "next/head";
 import type { ReactNode } from "react";
 import { Progress } from "~/components/ui/progress";
 import "~/styles/globals.css";
-import { api } from "~/utils/api";
+import { withTRPC } from "~/utils/api";
 
 const MyApp: AppType = ({ Component, pageProps }) => {
 	return (
@@ -41,4 +41,4 @@ function Layout({ children }: { children: ReactNode }) {
 	);
 }
 
-export default api.withTRPC(MyApp);
+export default withTRPC(MyApp);

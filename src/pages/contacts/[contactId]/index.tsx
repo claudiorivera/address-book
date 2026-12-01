@@ -1,13 +1,11 @@
-import { createServerSideHelpers } from "@trpc/react-query/server";
+import { noop, useQuery } from "@tanstack/react-query";
 import type { GetServerSidePropsContext } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SuperJSON } from "superjson";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Card } from "~/components/ui/card";
-import { appRouter } from "~/server/api/root";
-import { db } from "~/server/db";
-import { api } from "~/utils/api";
+import { createPrefetchHelpers } from "~/server/api/prefetch";
+import { useTRPC } from "~/utils/api";
 import { getGoogleMapsUrlForContact } from "~/utils/get-google-maps-url-for-contact";
 
 export async function getServerSideProps(
@@ -19,15 +17,15 @@ export async function getServerSideProps(
 		};
 	}
 
-	const helpers = createServerSideHelpers({
-		router: appRouter,
-		ctx: {
-			db,
-		},
-		transformer: SuperJSON,
-	});
+	const helpers = createPrefetchHelpers();
 
-	await helpers.contact.getById.prefetch({ id: context.query.contactId });
+	await helpers.queryClient
+		.query(
+			helpers.trpc.contact.getById.queryOptions({
+				id: context.query.contactId,
+			}),
+		)
+		.catch(noop);
 
 	return {
 		props: {
@@ -42,9 +40,12 @@ export default function ContactDetailsPage({
 }: {
 	contactId: string;
 }) {
-	const { data: contact } = api.contact.getById.useQuery({
-		id: contactId,
-	});
+	const api = useTRPC();
+	const { data: contact } = useQuery(
+		api.contact.getById.queryOptions({
+			id: contactId,
+		}),
+	);
 
 	if (!contact) return null;
 

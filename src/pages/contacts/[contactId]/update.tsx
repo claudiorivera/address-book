@@ -1,16 +1,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createServerSideHelpers } from "@trpc/react-query/server";
+import {
+	noop,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { GetServerSidePropsContext } from "next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
-import SuperJSON from "superjson";
 import { ContactForm } from "~/components/contact-form";
 import { Form } from "~/components/ui/form";
-import { appRouter } from "~/server/api/root";
-import { db } from "~/server/db";
+import { createPrefetchHelpers } from "~/server/api/prefetch";
 import { updateContactSchema } from "~/server/db/schema";
-import { api } from "~/utils/api";
+import { useTRPC } from "~/utils/api";
 
 export async function getServerSideProps(
 	context: GetServerSidePropsContext<{ contactId: string }>,
@@ -21,15 +24,15 @@ export async function getServerSideProps(
 		};
 	}
 
-	const helpers = createServerSideHelpers({
-		router: appRouter,
-		ctx: {
-			db,
-		},
-		transformer: SuperJSON,
-	});
+	const helpers = createPrefetchHelpers();
 
-	await helpers.contact.getById.prefetch({ id: context.query.contactId });
+	await helpers.queryClient
+		.query(
+			helpers.trpc.contact.getById.queryOptions({
+				id: context.query.contactId,
+			}),
+		)
+		.catch(noop);
 
 	return {
 		props: {
@@ -44,23 +47,30 @@ export default function UpdateContactPage({
 }: {
 	contactId: string;
 }) {
-	const { data: contact } = api.contact.getById.useQuery({
-		id: contactId,
-	});
+	const api = useTRPC();
+	const { data: contact } = useQuery(
+		api.contact.getById.queryOptions({
+			id: contactId,
+		}),
+	);
 
 	if (!contact) {
 		throw new Error("Unreachable");
 	}
 
 	const router = useRouter();
-	const utils = api.useUtils();
+	const queryClient = useQueryClient();
 
-	const { mutate: updateContact, isPending } = api.contact.update.useMutation({
-		onSettled: () =>
-			utils.contact.getById.invalidate({
-				id: contact.id,
-			}),
-	});
+	const { mutate: updateContact, isPending } = useMutation(
+		api.contact.update.mutationOptions({
+			onSettled: () =>
+				queryClient.invalidateQueries(
+					api.contact.getById.queryFilter({
+						id: contact.id,
+					}),
+				),
+		}),
+	);
 
 	const form = useForm({
 		resolver: zodResolver(updateContactSchema),
